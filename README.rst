@@ -10,14 +10,14 @@ Project Status
 
 **Test Status**
 
-Linux: |travis|
+Linux: |github|
 
 Windows: |appveyor|
 
 
-.. |travis| image:: https://travis-ci.org/dadadel/pyment.svg?branch=master
-    :target: https://travis-ci.org/dadadel/pyment.svg?branch=master
-    :alt: Linux tests (TravisCI)                                   
+.. |github| image:: https://github.com/dadadel/pyment/actions/workflows/run_tests.yml/badge.svg
+    :target: https://github.com/dadadel/pyment/actions/workflows/run_tests.yml/badge.svg
+    :alt: Linux tests (Github Actions)
 
 .. |appveyor| image:: https://ci.appveyor.com/api/projects/status/f9d4jps5fkf4m42h?svg=true
     :target: https://ci.appveyor.com/api/projects/status/f9d4jps5fkf4m42h?svg=true
@@ -39,6 +39,18 @@ Windows: |appveyor|
 .. image:: https://img.shields.io/badge/python-3.9-blue.svg
     :target: https://img.shields.io/badge/python-3.9-blue.svg
     :alt: Supports Python39
+.. image:: https://img.shields.io/badge/python-3.10-blue.svg
+    :target: https://img.shields.io/badge/python-3.10-blue.svg
+    :alt: Supports Python310
+.. image:: https://img.shields.io/badge/python-3.11-blue.svg
+    :target: https://img.shields.io/badge/python-3.11-blue.svg
+    :alt: Supports Python311
+.. image:: https://img.shields.io/badge/python-3.12-blue.svg
+    :target: https://img.shields.io/badge/python-3.12-blue.svg
+    :alt: Supports Python312
+.. image:: https://img.shields.io/badge/python-3.13-blue.svg
+    :target: https://img.shields.io/badge/python-3.13-blue.svg
+    :alt: Supports Python313
 
 |
 
