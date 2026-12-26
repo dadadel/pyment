@@ -5,6 +5,7 @@ import re
 import difflib
 import platform
 import sys
+import tokenize
 
 from .docstring import DocString
 
@@ -56,6 +57,7 @@ class PyComment(object):
         self.first_line = first_line
         self.filename_list = []
         self.input_file = input_file
+        self._source_encoding = 'utf-8'
         self.input_lines = []  # Need to remember the file when reading off stdin
         self.input_style = input_style
         self.output_style = output_style
@@ -92,14 +94,12 @@ class PyComment(object):
 
         try:
             if self.input_file == '-':
-                fd = sys.stdin
+                self.input_lines = sys.stdin.readlines()
             else:
-                fd = open(self.input_file)
-
-            self.input_lines = fd.readlines()
-
-            if self.input_file != '-':
-                fd.close()
+                # Follow Python's source encoding rules, including coding cookies and BOMs.
+                with tokenize.open(self.input_file) as fd:
+                    self._source_encoding = fd.encoding
+                    self.input_lines = fd.readlines()
 
         except IOError:
             msg = BaseException('Failed to open file "' + self.input_file + '". Please provide a valid file.')
@@ -301,6 +301,13 @@ class PyComment(object):
         """
         list_from, list_to = self.compute_before_after()
 
+        # tokenize.open consumes the BOM. A patch needs it on the first
+        # source line for context, not at the start of the patch header.
+        if self._source_encoding == 'utf-8-sig' and list_from:
+            list_from = list_from.copy()
+            list_from[0] = '\ufeff' + list_from[0]
+            list_to[0] = '\ufeff' + list_to[0]
+
         if source_path.startswith(os.sep):
             source_path = source_path[1:]
         if source_path and not source_path.endswith(os.sep):
@@ -337,7 +344,8 @@ class PyComment(object):
 
         :return: None
         """
-        with open(patch_file, 'w') as f:
+        encoding = 'utf-8' if self._source_encoding == 'utf-8-sig' else self._source_encoding
+        with open(patch_file, 'w', encoding=encoding) as f:
             f.writelines(lines_to_write)
 
     def overwrite_source_file(self, lines_to_write):
@@ -351,7 +359,7 @@ class PyComment(object):
         tmp_filename = '{0}.writing'.format(self.input_file)
         ok = False
         try:
-            with open(tmp_filename, 'w') as fh:
+            with open(tmp_filename, 'w', encoding=self._source_encoding) as fh:
                 fh.writelines(lines_to_write)
             ok = True
         finally:
